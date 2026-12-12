@@ -273,18 +273,11 @@ Virtual environments, Python caches, local secrets, raw MovieLens data, and larg
 
 ## Streamlit Community Cloud Deployment
 
-Deployment is **conditionally feasible** with the existing inference artifacts. The engine now uses the saved MF artifact’s mappings/rated-item history and reads only the two small mapping CSVs for bias inference; it does not load the 717 MiB train split or 179 MiB test split during normal inference. The similarity matrix and model artifacts still need to be available locally in the repository checkout, with the MF pickle fetched through LFS.
+The CineScope application is deployed on Streamlit Community Cloud at [https://movie-recommender-system-ddvxaa5zzfqhtyi8whzhif.streamlit.app/](https://movie-recommender-system-ddvxaa5zzfqhtyi8whzhif.streamlit.app/). All six live application pages passed functional testing: **Discover**, **For You**, **Similar Movies**, **Movie Details**, **Rating Prediction**, and **Model Insights**.
 
-Before deploying:
+The engine uses the saved MF artifact’s mappings/rated-item history and reads only the two small mapping CSVs for bias inference; it does not load the 717 MiB train split or 179 MiB test split during normal inference. The similarity matrix and model artifacts must remain available in the deployed repository checkout. `matrix_factorization_model.pkl` must be present as a Git LFS object, and all runtime artifacts in the table above must be available for inference.
 
-1. Create or select a dedicated GitHub repository whose root is this project directory.
-2. Review ignored dataset files and confirm no raw ratings, train/test splits, local environments, or secrets are staged.
-3. Ensure Git LFS is installed and initialized, then confirm `matrix_factorization_model.pkl` has been uploaded as an LFS object.
-4. Confirm all runtime artifacts in the table above exist in the repository checkout.
-5. In Streamlit Community Cloud, select that repository/branch and `app.py` as the entry point. Choose Python 3.12 in Advanced Settings; the current Community Cloud deployment guide identifies 3.12 as its default.
-6. Deploy only after explicit approval, then check build logs and exercise each feature. No deployment has been performed.
-
-Cold model loading, the sparse similarity matrix, Python library overhead, and cached model objects may require substantial process memory. No Community Cloud memory benchmark has been performed; confirm resource use after a private or otherwise approved deployment. The app loads catalogue metadata first and loads models lazily when a feature needs them. Current Community Cloud requirements and deployment guidance are available in the [official deployment docs](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app).
+Cold model loading, the sparse similarity matrix, Python library overhead, and cached model objects may require substantial process memory. No formal Community Cloud memory benchmark has been performed. The app loads catalogue metadata first and loads models lazily when a feature needs them. Current Community Cloud requirements and deployment guidance are available in the [official deployment docs](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app).
 
 ## Limitations and Future Work
 
