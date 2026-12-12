@@ -1,10 +1,32 @@
-# Movie Recommender System
+# CineScope — Movie Recommender System
 
-A MovieLens-based recommendation project with notebook-led data preparation and model evaluation, a reusable inference engine, and a Streamlit movie-discovery application.
+> A cinematic movie-discovery experience backed by collaborative filtering, NumPy matrix factorization, and rating-prediction models.
+
+**[▶ Live demo](https://movie-recommender-system-ddvxaa5zzfqhtyi8whzihf.streamlit.app/)** · **[View the GitHub repository](https://github.com/maneshrava/movie-recommender-system)**
+
+> **Demo status:** The corrected URL returned HTTP 200 and served the Streamlit page shell when checked on December 12, 2026. Availability can change.
+
+Explore the [models and measured results](#rating-prediction-models), [project architecture](#architecture), [local setup](#installation), and [deployment notes](#streamlit-community-cloud-deployment).
+
+## Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Dataset and attribution](#dataset-and-attribution)
+- [Technologies](#technologies)
+- [Project workflow](#project-workflow)
+- [Recommendation algorithms](#recommendation-algorithms)
+- [Architecture](#architecture)
+- [Application screenshots](#application-screenshots)
+- [Installation and local execution](#installation)
+- [Project structure](#project-structure)
+- [GitHub and artifact handling](#github-and-artifact-handling)
+- [Streamlit Community Cloud deployment](#streamlit-community-cloud-deployment)
+- [Limitations and future work](#limitations-and-future-work)
 
 ## Overview
 
-The project explores how to recommend movies and estimate explicit user ratings from historical MovieLens interactions. It implements several approaches and keeps their roles separate:
+Finding a film is easier when recommendations can draw on patterns in a large catalogue of viewer ratings. CineScope uses historical MovieLens interactions to provide personalized movie discovery, similar-title exploration, and estimates of explicit user ratings. The Streamlit application brings these workflows together while keeping each model’s role clear:
 
 - **Matrix Factorization** ranks unseen movies for personalized recommendations.
 - **Item-based Collaborative Filtering** finds movies with similar user-rating patterns.
@@ -12,6 +34,8 @@ The project explores how to recommend movies and estimate explicit user ratings 
 - **Global Average** is the rating-prediction baseline.
 
 The held-out results support the User-Movie Bias model as the strongest **rating predictor** among the evaluated models. They do not establish which model has the best recommendation ranking quality: a valid ranking evaluation protocol has not yet been run.
+
+The project combines a notebook-based data and training workflow with a reusable `RecommendationEngine` and a dark, cinematic Streamlit interface. The application loads saved models and metadata; it does not retrain them.
 
 ## Features
 
@@ -25,7 +49,7 @@ The held-out results support the User-Movie Bias model as the strongest **rating
 
 ## Dataset and Attribution
 
-This project uses the **MovieLens 20M Dataset** from GroupLens. The project’s source files contain 20,000,263 ratings by 138,493 users for a catalogue of 27,278 movies. The dataset was released in April 2015 and updated in October 2016.
+This project uses the **MovieLens 20M Dataset** from GroupLens, a benchmark collection of movie ratings and related metadata. The project’s source files contain 20,000,263 ratings by 138,493 users for a catalogue of 27,278 movies. The dataset was released in April 2015 and updated in October 2016.
 
 Dataset page and download: [GroupLens MovieLens 20M](https://grouplens.org/datasets/movielens/20m/).
 
@@ -62,17 +86,17 @@ Notebook 03 builds the sparse user-movie and movie-user matrices from training i
 
 #### Item-based Collaborative Filtering
 
-The item-based approach compares sparse movie rating vectors using cosine distance and a brute-force `NearestNeighbors` model. It powers the app’s **Similar Movies** feature. Results are neighbors by historical rating-pattern similarity, not personalized rankings.
+The item-based approach compares sparse movie rating vectors using cosine distance and a brute-force scikit-learn `NearestNeighbors` model. It powers the app’s **Similar Movies** feature by finding titles with similar historical rating patterns. These neighbors are not personalized rankings.
 
 #### NumPy Matrix Factorization
 
-`src/matrix_factorization.py` implements biased matrix factorization and mini-batch stochastic gradient updates in NumPy. The saved model was trained using 32 latent factors, 10 epochs, a 0.005 learning rate, 0.02 regularization, batch size 8,192, and random seed 42. Notebook 04 records a training time of about 1,892 seconds on the run captured in that notebook; runtime varies by machine.
+`src/matrix_factorization.py` implements biased matrix factorization in NumPy and learns its parameters with mini-batch stochastic gradient descent (SGD). The saved model was trained using 32 latent factors, 10 epochs, a 0.005 learning rate, 0.02 regularization, batch size 8,192, and random seed 42. Notebook 04 records a training time of about 1,892 seconds for the run captured there; runtime varies by machine.
 
 This model powers **personalized recommendations**. The app excludes movies already in the user’s training history and reports the model/source with the recommendations.
 
 #### Rating-prediction models
 
-Notebook 05 evaluates the Global Average baseline, regularized User-Movie Bias model, and Matrix Factorization on the held-out explicit-rating test split. Lower RMSE and MAE are better.
+Notebook 05 evaluates the Global Average baseline, regularized User-Movie Bias model, and Matrix Factorization on the held-out explicit-rating test split. The bias model estimates a rating from the global mean plus regularized user and movie effects. Lower RMSE and MAE are better.
 
 | Model | RMSE | MAE |
 |---|---:|---:|
@@ -165,7 +189,7 @@ flowchart TD
 
 ## Application Screenshots
 
-No screenshots are committed yet. This section is reserved for genuine captures of the running application; no placeholder or generated movie imagery is used.
+**Screenshot location:** `screenshots/` at the project root. Add genuine captures of the running application there when available. No genuine application screenshots are available to embed yet; no image files are referenced here, and no placeholder or generated movie imagery is used.
 
 ## Installation
 
@@ -273,11 +297,13 @@ Virtual environments, Python caches, local secrets, raw MovieLens data, and larg
 
 ## Streamlit Community Cloud Deployment
 
-The CineScope application is deployed on Streamlit Community Cloud at [https://movie-recommender-system-ddvxaa5zzfqhtyi8whzhif.streamlit.app/](https://movie-recommender-system-ddvxaa5zzfqhtyi8whzhif.streamlit.app/). All six live application pages passed functional testing: **Discover**, **For You**, **Similar Movies**, **Movie Details**, **Rating Prediction**, and **Model Insights**.
+CineScope is deployed on Streamlit Community Cloud: [Open the live application](https://movie-recommender-system-ddvxaa5zzfqhtyi8whzihf.streamlit.app/).
 
-The engine uses the saved MF artifact’s mappings/rated-item history and reads only the two small mapping CSVs for bias inference; it does not load the 717 MiB train split or 179 MiB test split during normal inference. The similarity matrix and model artifacts must remain available in the deployed repository checkout. `matrix_factorization_model.pkl` must be present as a Git LFS object, and all runtime artifacts in the table above must be available for inference.
+All six application pages passed live functional testing: **Discover**, **For You**, **Similar Movies**, **Movie Details**, **Rating Prediction**, and **Model Insights**.
 
-Cold model loading, the sparse similarity matrix, Python library overhead, and cached model objects may require substantial process memory. No formal Community Cloud memory benchmark has been performed. The app loads catalogue metadata first and loads models lazily when a feature needs them. Current Community Cloud requirements and deployment guidance are available in the [official deployment docs](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app).
+The deployed application reuses the saved inference models and artifacts; it does not retrain them. During normal inference, the engine uses the Matrix Factorization artifact’s mappings and rated-item history, reads the two small mapping CSVs for bias prediction, and does not load the 717 MiB train split or 179 MiB test split. The item-based similarity matrix and the other required inference artifacts must be available in the deployed repository checkout. `matrix_factorization_model.pkl` is stored using Git LFS; ensure the LFS object is present and the repository has sufficient LFS quota.
+
+Formal Streamlit Community Cloud memory benchmarking has not been performed, and no Cloud memory measurements are claimed. Cold model loading, the sparse similarity matrix, Python library overhead, and cached model objects may require substantial process memory. The app loads catalogue metadata first and loads models lazily when a feature needs them. See the [official Streamlit Community Cloud deployment documentation](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app) for platform guidance.
 
 ## Limitations and Future Work
 
