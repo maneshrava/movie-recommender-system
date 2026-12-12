@@ -1,0 +1,33 @@
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.venv-*/
+venv/
+env/
+ENV/
+
+# Test and notebook runtime files
+.pytest_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Local editor and OS state
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local credentials and Streamlit secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# MovieLens source data and large, reproducible training outputs
+data/raw/
+data/processed/train_ratings.csv
+data/processed/test_ratings.csv
+data/processed/user_movie_matrix.npz
